@@ -50,8 +50,8 @@ lighting, behind a dynamic branch on `ssao_enabled`, and replaces `vo_ssao`'s pi
 depth, a fall-off at a 1.25 m radius. It keeps `vo_ssao`'s bindings and output format, so the stock blur
 and upscale work unchanged.
 
-Two ways to apply it: on ambient light only, `ssao_upscale` blends it into `mask.a` as the game meant;
-on all daylight (the default), a pass right after global lighting copies `light_accumulation` to the
+Two ways to apply it: on ambient light only (the default), `ssao_upscale` blends it into `mask.a` as the game meant;
+on all daylight, a pass right after global lighting copies `light_accumulation` to the
 spare `light_accumulation1` and multiplies it back by the occlusion (`shaders/ao_apply.hlsl`, in the
 unused `luminance_adaption` slot), before point and spot lights add theirs. On HD1's planets the sun is
 about five times the ambient light, so ambient-only occlusion barely shows outside shade.
@@ -141,6 +141,13 @@ crashed past `pcall` before). Patching the 220 shading environments is the other
 `adaption_settings`, `reset_adaption`) and `tone_mapping:luminance_adaption`. Needs small luminance
 targets added to the global resources. It changes the art direction (every planet was lit for a fixed
 exposure), so it fits an option rather than a default.
+
+**Split screen (Eyes of Liberty).** The views share every scene target, each drawing a part of it, and a
+shader has no way to tell the part (`uv` runs over the whole target). So a blur near an edge reads what the
+view beside it left: the bloom pyramid's targets are cleared before each view's post processing
+(`clear_blurs` in `tools/build.py`). Still open: `shaders/ssao.hlsl` takes the middle of the target for the
+middle of the view and the target's height for the view's, so the occlusion's reach is off in views of half
+the height, as it is under a field of view other than 60 degrees.
 
 **Any other pixel shader.** The method used here works for any shader: an entry
 (`tools/shaderlib.py`) is a header (constant buffers, variables by name and offset, textures, render

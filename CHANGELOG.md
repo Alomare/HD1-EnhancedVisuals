@@ -2,6 +2,11 @@
 
 New, changed, fixed or removed features, one line each, brief and direct. The section for a release becomes the release notes.
 
+## Next
+
+- Fixed: In split screen with Ambient light on, bright areas glowed over the edge of the view beside them. Now each view keeps to one picture.
+- Changed: Render scale reads fewer texels when the picture is scaled down. The result is the same.
+
 ## 1.1.4
 
 - Changed: Enhanced Visuals now works with the split screen of Eyes of Liberty.

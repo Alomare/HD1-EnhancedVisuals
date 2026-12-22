@@ -31,10 +31,11 @@ float4 ps_main(PS_INPUT input) : SV_TARGET
 	int2 first = int2(floor(lo));
 	float4 sum = 0.0;
 	float total = 0.0;
-	[unroll] for (int y = 0; y < 4; y++)
+	// Three texels a side hold a footprint of up to 2, the largest render scale, wherever it starts.
+	[unroll] for (int y = 0; y < 3; y++)
 	{
 		float wy = saturate(min(hi.y, first.y + y + 1.0) - max(lo.y, first.y + y));
-		[unroll] for (int x = 0; x < 4; x++)
+		[unroll] for (int x = 0; x < 3; x++)
 		{
 			float wx = saturate(min(hi.x, first.x + x + 1.0) - max(lo.x, first.x + x));
 			int2 p = clamp(first + int2(x, y), int2(0, 0), int2(w, h) - 1);

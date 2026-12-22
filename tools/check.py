@@ -97,11 +97,12 @@ def check_ambient(dev, manifest, rng):
 
 
 def check_shadow_distance(manifest):
-    """Each patched shading environment differs from the game's in four bytes, the cascade's far end, set
-    to the distance its choice names."""
+    """Each patched shading environment differs from the game's only in the cascade's far end, in every
+    settings set whose range the build pushes out, set to the distance its choice names."""
     import struct
     import build
     kind = st.murmur64("shading_environment")
+    var = st.murmur32("shadow_slice_depth_ranges")
     by_bundle = {}
     for r in manifest["resources"]:
         if r["type"] == "shading_environment":
@@ -111,11 +112,15 @@ def check_shadow_distance(manifest):
         game = {n: d[0] for k, n, d in st.entries(st.CONTENTS / bundle) if k == kind}
         for r in rs:
             new, old = (ROOT / r["data"]).read_bytes(), game[int(r["name"][1:], 16)]
-            diff = [i for i in range(len(old)) if i >= len(new) or new[i] != old[i]]
             far = build.SHADOW_DISTANCE[r["when"]["shadow_distance"]]
-            start = diff[0] - diff[0] % 4 if diff else 0
-            ok = len(new) == len(old) and diff and diff[-1] < start + 4 \
-                and abs(struct.unpack_from("<f", new, start)[0] - far) < 1e-3
+            _, _, count = struct.unpack_from("<IQI", old, 0)
+            recs = [struct.unpack_from("<IIII", old, 16 + 16 * i) for i in range(count)]
+            offset = next(rec[3] for rec in recs if rec[2] == var)
+            want = bytearray(old)
+            for at in build.slice_offsets(old, count, offset):
+                if 12.0 <= struct.unpack_from("<f", old, at + 4)[0] < far:
+                    struct.pack_into("<f", want, at + 4, far)
+            ok = new == bytes(want) and new != old
             bad += not ok
             total += 1
     print(f"{'ok ' if not bad else 'BAD'} shadow distance: {total} shading environments, {bad} differing beyond the far end")
@@ -224,6 +229,31 @@ def walk_tree(node):
     elif isinstance(node, list):
         for v in node:
             yield from walk_tree(v)
+
+
+def check_views(manifest):
+    """In the default view and the split-screen one, the blur targets are cleared, one size a layer, right
+    before post processing; the split-screen view never clears what the views before it drew."""
+    failures = 0
+    for r in manifest["resources"]:
+        if r["type"] != "render_config":
+            continue
+        t = datatree.decode((ROOT / r["data"]).read_bytes())
+        size = {d["name"]: d["w_scale"] for d in walk_tree(t["global_resources"]) if "hdr_downscale" in str(d.get("name"))}
+        good = t["render_settings"].get("eol_split") is True
+        for view in ("default", "eol_split"):
+            layers = t["layer_configs"][view]
+            at = next(i for i, d in enumerate(layers) if any(p.get("name") == "post_processing" for p in walk_tree(d)))
+            clears = layers[at - 4:at]
+            targets = [c["render_targets"].split() for c in clears]
+            good = (good and all(c["name"].startswith("ev_clear_") and c["clear_flags"] == "SURFACE" for c in clears)
+                    and all(len({size[n] for n in pair}) == 1 for pair in targets)
+                    and sorted(sum(targets, [])) == sorted(size))
+        good = good and not any("clear_flags" in d for d in walk_tree(t["layer_configs"]["eol_split"])
+                                if d.get("render_targets") == "output_rt")
+        print(f"{'ok ' if good else 'BAD'} {r['data']}: blur targets cleared for each view, split view keeps the others")
+        failures += not good
+    return failures
 
 
 MASK_VS = """
@@ -336,6 +366,7 @@ def main():
     print(f"{'ok ' if good else 'BAD'} apply: occluded x{inside.mean():.4f}, open x{outside.mean():.4f}, alpha kept")
     failures += not good
 
+    failures += check_views(manifest)
     failures += check_ambient(dev, manifest, rng)
     failures += check_soft_shadows(dev, manifest)
     failures += check_shadow_distance(manifest)

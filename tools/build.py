@@ -21,9 +21,13 @@ config byte for byte). The changes:
 - Shadows: the sun's shadow map at a fixed size (4096 or 8192) instead of the Shadow quality setting's
   (512 to 2048), and the point lights' shadow cube at 2048 instead of 1024.
 
-Variants: only what needs a restart, the shadow map size (game, 4096, 8192). Everything behind a render
-setting (AO, the AO mode, sharpening) is on by default in every variant, and the mod's Lua sets those
-settings live from the options at once.
+- Ambient light: a wide glow added to the bloom, while the render setting ev_ambient is true. The targets
+  of the blurs are cleared for each view, so the views of split screen don't glow into each other.
+- Render scale: the scene's targets at 1.5 or 2 times the back buffer, brought down before color grading.
+
+Variants: what needs a restart, the shadow map size (game, 4096, 8192) and the render scale. Everything
+behind a render setting (AO, the AO mode, sharpening, ambient light) is on by default in every variant, and
+the mod's Lua sets those settings live from the options at once.
 
 Shaders: vo_ssao's pixel shader replaced by shaders/ssao.hlsl, luminance_adaption's (unused) by
 shaders/ao_apply.hlsl, and filter:gaussian_blur_13tap's (unused) by shaders/sharpen.hlsl at two
@@ -56,6 +60,8 @@ SHARPEN_SHADER = "filter:gaussian_blur_13tap"
 AMBIENT = {"subtle": (0.15, 0.3), "strong": (0.35, 0.7)}
 AMBIENT_COMBINE_SHADER = "blend"
 AMBIENT_EXTRACT_SHADER = "filter:log_luminance"
+# The sizes of the bloom pyramid's targets, as the render config spells them.
+BLURS = ("fourth", "sixteenth", "sixtyforth", "twohundredfiftysixth")
 # Soft shadow edges: (radius on the ground in metres, taps per side) per choice.
 SOFT_SHADOWS = {"soft": (0.025, 4), "softer": (0.05, 6)}
 SHADOW_MASKS = ("global_shadow_mask", "global_shadow_mask:cloud_shadows")
@@ -235,10 +241,21 @@ def render_scale(t, scale):
         mods.insert(mods.index(m), fp("copy:ENCODE_AS_RGBM", "mask", "ev_scaled_down"))
 
 
+def clear_blurs(t):
+    """The bloom pyramid's targets, cleared before each view's post processing. In split screen the views
+    share them, and the wide blurs read past the edge of a view: without the clear, a bright picture beside
+    it glowed over the edge. One layer per size, as targets drawn together have to be the same size."""
+    layers = t["layer_configs"]["default"]
+    at = one((i for i, d in enumerate(layers) if any(p.get("name") == "post_processing" for p in walk(d))), "post processing layer")
+    layers[at:at] = [{"clear_flags": "SURFACE", "name": f"ev_clear_{size}", "profiling_scope": "ev_ambient",
+                      "render_targets": f"hdr_downscale_one_{size}0 hdr_downscale_one_{size}1"} for size in BLURS]
+
+
 def patch(tree, shadows, scale=None):
     t = copy.deepcopy(tree)
 
     ambient_light(t)
+    clear_blurs(t)
 
     # The sky fix.
     clear = one((d for d in walk(t["layer_configs"]["default"]) if d.get("name") == "clear_pass"), "clear pass")
