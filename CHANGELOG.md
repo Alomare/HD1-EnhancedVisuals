@@ -2,7 +2,7 @@
 
 New, changed, fixed or removed features, one line each, brief and direct. The section for a release becomes the release notes.
 
-## Next
+## 1.1.4
 
 - Changed: Enhanced Visuals now works with the split screen of Eyes of Liberty.
 
