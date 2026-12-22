@@ -2,6 +2,10 @@
 
 New, changed, fixed or removed features, one line each, brief and direct. The section for a release becomes the release notes.
 
+## Next
+
+- Changed: Enhanced Visuals now works with the split screen of Eyes of Liberty.
+
 ## 1.1.3
 
 - Changed: a shorter description in Obsidian and the store.

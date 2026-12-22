@@ -17,6 +17,7 @@ config byte for byte). The changes:
   setting ev_sharpen is true.
 - The clear pass also clears albedo and normal, as Photo Mode's sky fix does, so a camera that sees past
   the level shows a cleared picture. Included so either mod's config gives both.
+- The split-screen view of Eyes of Liberty (tools/split_view.py).
 - Shadows: the sun's shadow map at a fixed size (4096 or 8192) instead of the Shadow quality setting's
   (512 to 2048), and the point lights' shadow cube at 2048 instead of 1024.
 
@@ -39,6 +40,7 @@ import bbsize  # noqa: E402
 import datatree  # noqa: E402
 import dxbc  # noqa: E402
 import shaderlib  # noqa: E402
+import split_view  # noqa: E402
 import stingray as st  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -283,7 +285,8 @@ def patch(tree, shadows, scale=None):
             c["width"] = c["height"] = 2048
     if scale:
         render_scale(t, scale)
-    return t
+    # The view of split screen, a copy of the default one with everything above in it.
+    return split_view.add_split(t)
 
 
 def shader_entry(name, source, defines=""):

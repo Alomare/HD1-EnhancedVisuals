@@ -185,6 +185,7 @@ all live through `api.world.shading` (Photo Mode's Look tab already uses them). 
 | `tools/stingray.py` | Bundles: murmur64, entries, lookup |
 | `tools/survey.py` | Counts resources by type and dumps the render-side ones to `internal/dump` |
 | `tools/datatree.py` | The compiled data tree, decoded and encoded byte for byte |
+| `tools/split_view.py` | Adds the split-screen view of Eyes of Liberty (`eol_split`) to a render config; Eyes of Liberty and Photo Mode build theirs with it too |
 | `tools/shading_env.py` | Shading environments: variables by name, type, value |
 | `tools/shader_names.py` | Names shader library entries by guessing their hashes |
 | `tools/shader_users.py` | Which resources mention a shader |
