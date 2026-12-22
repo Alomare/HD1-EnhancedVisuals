@@ -222,20 +222,60 @@ test("a new screen sends the settings again", function()
 	eq(w.renderer.ssao_enabled, nil, "same screen: nothing sent")
 end)
 
-test("public text keeps the writing rules", function()
-	for _, path in ipairs({ "obsidian.json", "main.lua", "README.md" }) do
-		local f = io.open(path, "r")
-		if f then
-			local text = f:read("*a")
-			f:close()
-			-- Words players read: the manifest's and the rows' labels and infos, and the README.
-			local shown = path == "main.lua" and table.concat({ text:match("(local function choices.-)\nobsidian.keybind") or "" }) or text
-			for _, bad in ipairs({ "%f[%a][Ii]ts%f[%A]", "%f[%a]I%f[%A]", "%f[%a]my%f[%A]", "%f[%a]we%f[%A]" }) do
-				for line in shown:gmatch("[^\n]+") do
-					local strings = path == "README.md" and line or table.concat({ line:match('"(.-)"') or "" })
-					assert(not strings:find(bad), path .. ": " .. strings)
-				end
+local function read(path)
+	local f = assert(io.open(path, "rb"))
+	local text = f:read("*a")
+	f:close()
+	return text
+end
+
+test("every text players read is in every language", function()
+	local codes = { "pt-BR", "zh-CN", "fr", "es", "ru" }
+	local texts = 0
+	for words in read("obsidian.json"):gmatch('{"en": [^{}]+}') do
+		if words ~= '{"en": "Enhanced Visuals"}' then
+			texts = texts + 1
+			for _, code in ipairs(codes) do
+				assert(words:find('"' .. code:gsub("%-", "%%-") .. '": "[^"]'), code .. " missing: " .. words:sub(1, 80))
 			end
+		end
+	end
+	assert(texts >= 50, "texts found: " .. texts)
+	local function check(id, words)
+		for _, code in ipairs(codes) do assert(#(words[code] or "") > 0, id .. ": " .. code) end
+		eq(words.chs, words["zh-CN"], id .. ": the game's name for Chinese")
+	end
+	for id, row in pairs(dofile("src/words.lua")) do
+		check(id, row.label)
+		check(id, row.info)
+		for _, c in ipairs(row.choices or {}) do check(id .. " " .. c.id, c.label) end
+	end
+end)
+
+test("the rows' labels and choices read as in the manifest", function()
+	local text = read("obsidian.json")
+	local function same(id, words)
+		for code, s in pairs(words) do
+			if code ~= "chs" then
+				local line = text:match('{"id": "' .. id .. '", "type"[^\n]+')
+				assert(line:find('"' .. code .. '": "' .. s .. '"', 1, true), id .. " " .. code .. ": " .. s)
+			end
+		end
+	end
+	for id, row in pairs(dofile("src/words.lua")) do
+		same(id, row.label)
+		for _, c in ipairs(row.choices or {}) do same(id, c.label) end
+	end
+end)
+
+test("public text keeps the writing rules", function()
+	local shown = { read("README.md") }
+	for s in read("obsidian.json"):gmatch('"en": "([^"]*)"') do shown[#shown + 1] = s end
+	for s in read("src/words.lua"):gmatch('%["en"%] = "([^\n]*)"') do shown[#shown + 1] = s end
+	assert(#shown > 60, "texts found: " .. #shown)
+	for _, s in ipairs(shown) do
+		for _, bad in ipairs({ "%f[%a][Ii]ts%f[%A]", "%f[%a]I%f[%A]", "%f[%a]my%f[%A]", "%f[%a]we%f[%A]" }) do
+			assert(not s:find(bad), s:sub(1, 80))
 		end
 	end
 end)

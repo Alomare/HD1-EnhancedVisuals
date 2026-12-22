@@ -59,29 +59,17 @@ end
 -- The rows of the options that apply at once, so they can change in game too.
 if api and api.mod_settings and api.mod_settings.BINDS then
 	local page = api.mod_settings.page("Enhanced Visuals")
-	local function choices(list)
-		local out = {}
-		for _, c in ipairs(list) do out[#out + 1] = { id = c[1], label = c[2] } end
-		return out
+	local words = obsidian.module("src/words")
+	local function row(kind, id, default)
+		local w = words[id]
+		page[kind](page, id, { option = true, default = default, label = w.label, info = w.info, choices = w.choices,
+			on_change = function(v) set(id, v) end })
 	end
-	page:toggle("dust", { option = true, default = false, label = "Screen dust",
-		info = "The layer of dust that drifts across the picture on most planets.",
-		on_change = function(v) set("dust", v) end })
-	page:toggle("desert_ambient", { option = true, default = false, label = "Desert ambient light",
-		info = "Ambient light in daytime missions on desert planets, where the bright sand makes the picture too bright.",
-		on_change = function(v) set("desert_ambient", v) end })
-	page:choice("ao", { option = true, default = "strong", label = "Ambient occlusion",
-		choices = choices({ { "off", "Off" }, { "subtle", "Subtle" }, { "strong", "Strong" } }),
-		info = "Darkens the light where surfaces meet, such as at the foot of walls and under rocks.",
-		on_change = function(v) set("ao", v) end })
-	page:choice("ao_light", { option = true, default = "ambient", label = "Ambient occlusion affects",
-		choices = choices({ { "ambient", "Ambient light" }, { "all", "All daylight" } }),
-		info = "Ambient light shows mostly in shade. All daylight darkens sunlight too.",
-		on_change = function(v) set("ao_light", v) end })
-	page:choice("detail", { option = true, default = "x2", label = "Model detail distance",
-		choices = choices({ { "game", "Default" }, { "x2", "2x" }, { "x4", "4x" } }),
-		info = "How far from the camera models keep their most detailed version.",
-		on_change = function(v) set("detail", v) end })
+	row("toggle", "dust", false)
+	row("toggle", "desert_ambient", false)
+	row("choice", "ao", "strong")
+	row("choice", "ao_light", "ambient")
+	row("choice", "detail", "x2")
 end
 
 obsidian.keybind("compare", function()

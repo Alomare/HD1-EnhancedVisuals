@@ -2,9 +2,10 @@
 
 New, changed, fixed or removed features, one line each, brief and direct. The section for a release becomes the release notes.
 
-## Next
+## 1.2.0
 
 - Fixed: In split screen with Ambient light on, bright areas glowed over the edge of the view beside them. Now each view keeps to one picture.
+- New: The options and the compare key now read in Brazilian Portuguese, Simplified Chinese, French, Spanish and Russian, in Obsidian and in the pause menu. Before, they were in English only.
 - Changed: Render scale reads fewer texels when the picture is scaled down. The result is the same.
 
 ## 1.1.4
