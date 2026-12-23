@@ -2,6 +2,10 @@
 
 New, changed, fixed or removed features, one line each, brief and direct. The section for a release becomes the release notes.
 
+## Next
+
+- Fixed: With Desert ambient light off, Ambient light stayed on in desert missions at dawn and dusk, which are as bright as the day. Now only desert missions at night keep it.
+
 ## 1.2.0
 
 - Fixed: In split screen with Ambient light on, bright areas glowed over the edge of the view beside them. Now each view keeps to one picture.

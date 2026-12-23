@@ -38,12 +38,12 @@ return {
 			["ru"] = "Рассеянный свет в пустыне",
 		}),
 		info = words({
-			["en"] = "Ambient light in daytime missions on desert planets, where the bright sand makes the picture too bright.",
-			["pt-BR"] = "Luz ambiente em missões diurnas em planetas desérticos, onde a areia clara deixa a imagem brilhante demais.",
-			["zh-CN"] = "沙漠星球白天任务中的环境光，明亮的沙子会让画面过亮。",
-			["fr"] = "Lumière ambiante dans les missions de jour sur les planètes désertiques, où le sable clair rend l'image trop lumineuse.",
-			["es"] = "Luz ambiental en las misiones diurnas de los planetas desérticos, donde la arena clara hace que la imagen brille demasiado.",
-			["ru"] = "Рассеянный свет в дневных заданиях на пустынных планетах, где светлый песок делает изображение слишком ярким.",
+			["en"] = "Ambient light in missions on desert planets, except at night, where the bright sand makes the picture too bright.",
+			["pt-BR"] = "Luz ambiente em missões em planetas desérticos, exceto à noite, onde a areia clara deixa a imagem brilhante demais.",
+			["zh-CN"] = "沙漠星球任务中的环境光（夜间除外），明亮的沙子会让画面过亮。",
+			["fr"] = "Lumière ambiante dans les missions sur les planètes désertiques, sauf la nuit, où le sable clair rend l'image trop lumineuse.",
+			["es"] = "Luz ambiental en las misiones de los planetas desérticos, excepto de noche, donde la arena clara hace que la imagen brille demasiado.",
+			["ru"] = "Рассеянный свет в заданиях на пустынных планетах, кроме ночных, где светлый песок делает изображение слишком ярким.",
 		}),
 	},
 	ao = {

@@ -137,7 +137,7 @@ end)
 -- choices and default.
 local LIVE = { dust = true, desert_ambient = true, ao = true, ao_light = true, detail = true }
 
-test("ambient light goes off in daytime desert missions unless Desert ambient light is on", function()
+test("ambient light goes off in desert missions, but at night, unless Desert ambient light is on", function()
 	local w = boot({})
 	eq(w.renderer.ev_ambient, "true", "on the ship")
 	w.mission = { environment = "desert", time_of_day = "day" }
@@ -150,7 +150,13 @@ test("ambient light goes off in daytime desert missions unless Desert ambient li
 	w.mission = nil
 	w.frame("menu")
 	eq(w.renderer.ev_ambient, "true", "back on the ship")
-	for _, other in ipairs({ { "desert", "dusk" }, { "forest", "day" }, { "desert", "night" } }) do
+	for _, time in ipairs({ "dawn", "dusk" }) do
+		local o = boot({})
+		o.mission = { environment = "desert", time_of_day = time }
+		o.frame("game")
+		eq(o.renderer.ev_ambient, "false", "desert " .. time)
+	end
+	for _, other in ipairs({ { "forest", "day" }, { "desert", "night" } }) do
 		local o = boot({})
 		o.mission = { environment = other[1], time_of_day = other[2] }
 		o.frame("game")

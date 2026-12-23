@@ -12,10 +12,12 @@ M.DETAIL = { game = 1, x2 = 2, x4 = 4 }
 M.DEFAULTS = { dust = false, sharpen = "normal", ambient = "subtle", desert_ambient = false, ao = "strong",
 	ao_light = "ambient", soft_shadows = "softer", detail = "x2" }
 
--- Daytime missions on desert planets, where the bright sand under the ambient light's glow washes the
--- picture out. place: { environment, time_of_day } as api.mission.params names them, or nil off a mission.
+-- Missions on desert planets, where the bright sand under the ambient light's glow washes the picture out.
+-- Dawn and dusk are as bright there as the day; the night keeps the glow. place: { environment, time_of_day }
+-- as api.mission.params names them, or nil off a mission.
 function M.bright_desert(place)
-	return type(place) == "table" and place.environment == "desert" and place.time_of_day == "day"
+	return type(place) == "table" and place.environment == "desert"
+		and place.time_of_day ~= nil and place.time_of_day ~= "night"
 end
 
 local function pick(t, k)
