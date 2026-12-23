@@ -2,7 +2,7 @@
 
 New, changed, fixed or removed features, one line each, brief and direct. The section for a release becomes the release notes.
 
-## Next
+## 1.2.1
 
 - Fixed: With Desert ambient light off, Ambient light stayed on in desert missions at dawn and dusk, which are as bright as the day. Now only desert missions at night keep it.
 

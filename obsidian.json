@@ -1,7 +1,7 @@
 {
   "obsidian": 1,
   "id": "alomare.enhancedvisuals",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "name": {"en": "Enhanced Visuals"},
   "description": {"en": "Adds ambient occlusion, higher shadow resolution, supersampling, ambient light and other graphical enhancements.", "pt-BR": "Adiciona oclusão de ambiente, sombras em resolução maior, supersampling, luz ambiente e outras melhorias gráficas.", "zh-CN": "增加环境光遮蔽、更高的阴影分辨率、超级采样、环境光和其他画面增强。", "fr": "Ajoute l'occlusion ambiante, des ombres en plus haute résolution, le supersampling, une lumière ambiante et d'autres améliorations graphiques.", "es": "Añade oclusión ambiental, sombras de mayor resolución, supersampling, luz ambiental y otras mejoras gráficas.", "ru": "Добавляет затенение в углах, тени в более высоком разрешении, суперсэмплинг, рассеянный свет и другие улучшения графики."},
   "authors": ["Alomare"],
